@@ -1,0 +1,534 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection validation probe for startup health check
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'amantaro2027a@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isProjectOwner(projectId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/projects/$(projectId)) &&
+        get(/databases/$(database)/documents/projects/$(projectId)).data.ownerUserId == request.auth.uid;
+    }
+
+    function isProjectOwnerAfterBatch(projectId) {
+      return isVerifiedUser() &&
+        existsAfter(/databases/$(database)/documents/projects/$(projectId)) &&
+        getAfter(/databases/$(database)/documents/projects/$(projectId)).data.ownerUserId == request.auth.uid;
+    }
+
+    function parentProject(projectId) {
+      return get(/databases/$(database)/documents/projects/$(projectId)).data;
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['displayName', 'email', 'role', 'organization', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['displayName', 'email', 'role', 'organization', 'preferredModel', 'createdAt', 'updatedAt']) &&
+        isValidStr(data.displayName, 1, 120) &&
+        isValidStr(data.email, 3, 180) &&
+        data.role in ['user', 'coach'] &&
+        isValidStr(data.organization, 0, 200) &&
+        (!('preferredModel' in data) || isValidStr(data.preferredModel, 0, 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCoach(data) {
+      return data.keys().hasAll(['ownerUserId', 'name', 'position', 'organization', 'phone', 'email', 'certification', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUserId', 'name', 'position', 'organization', 'phone', 'email', 'certification', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        isValidStr(data.name, 1, 150) &&
+        isValidStr(data.position, 1, 150) &&
+        isValidStr(data.organization, 1, 200) &&
+        isValidStr(data.phone, 0, 40) &&
+        isValidStr(data.email, 0, 180) &&
+        isValidStr(data.certification, 0, 120) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCoachee(data) {
+      return data.keys().hasAll(['ownerUserId', 'name', 'position', 'organization', 'district', 'state', 'phone', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUserId', 'name', 'position', 'organization', 'district', 'state', 'phone', 'email', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        isValidStr(data.name, 1, 150) &&
+        isValidStr(data.position, 1, 150) &&
+        isValidStr(data.organization, 1, 200) &&
+        isValidStr(data.district, 0, 120) &&
+        isValidStr(data.state, 0, 80) &&
+        isValidStr(data.phone, 0, 40) &&
+        isValidStr(data.email, 0, 180) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'ownerUserId', 'mode', 'title', 'coachId', 'coacheeId',
+          'coachName', 'coacheeName', 'coacheePosition', 'organization',
+          'district', 'state', 'coacheePhone', 'coachingIssueCategory',
+          'coachingIssue', 'background', 'currentSituation', 'desiredOutcome',
+          'agreedSessionCount', 'plannedDates', 'deliveryMethod', 'coachingModel',
+          'status', 'postCycleFollowUp', 'executiveSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUserId', 'mode', 'title', 'coachId', 'coacheeId',
+          'coachName', 'coacheeName', 'coacheePosition', 'organization',
+          'district', 'state', 'coacheePhone', 'coachingIssueCategory',
+          'coachingIssue', 'background', 'currentSituation', 'desiredOutcome',
+          'agreedSessionCount', 'plannedDates', 'deliveryMethod', 'coachingModel',
+          'status', 'postCycleFollowUp', 'executiveSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        data.mode in ['SIMULASI', 'REKOD_SEBENAR'] &&
+        isValidStr(data.title, 2, 200) &&
+        isValidId(data.coachId) &&
+        isValidId(data.coacheeId) &&
+        isValidStr(data.coachName, 1, 150) &&
+        isValidStr(data.coacheeName, 1, 150) &&
+        isValidStr(data.coacheePosition, 1, 150) &&
+        isValidStr(data.organization, 1, 200) &&
+        isValidStr(data.district, 0, 120) &&
+        isValidStr(data.state, 0, 80) &&
+        isValidStr(data.coacheePhone, 0, 40) &&
+        isValidStr(data.coachingIssueCategory, 1, 120) &&
+        isValidStr(data.coachingIssue, 1, 1000) &&
+        isValidStr(data.background, 0, 3000) &&
+        isValidStr(data.currentSituation, 0, 3000) &&
+        isValidStr(data.desiredOutcome, 0, 3000) &&
+        data.agreedSessionCount is int &&
+        data.agreedSessionCount >= 1 &&
+        data.agreedSessionCount <= 12 &&
+        data.plannedDates is list &&
+        data.plannedDates.size() <= 12 &&
+        (data.plannedDates.size() == 0 || data.plannedDates[0] is string) &&
+        isValidStr(data.deliveryMethod, 1, 60) &&
+        isValidStr(data.coachingModel, 1, 60) &&
+        data.status in ['Draf', 'Aktif', 'Selesai'] &&
+        isValidStr(data.postCycleFollowUp, 0, 1500) &&
+        isValidStr(data.executiveSummary, 0, 8000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data, projectId) {
+      return data.keys().hasAll([
+          'ownerUserId', 'projectId', 'mode', 'sessionNumber', 'date',
+          'startTime', 'endTime', 'location', 'deliveryMethod',
+          'coacheeSignatureStatus', 'sessionFocusSource', 'sessionPlan',
+          'growAnalysis', 'dialogue', 'tkc3', 'tkc4', 'tkc5',
+          'nextSessionFocus', 'recordStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUserId', 'projectId', 'mode', 'sessionNumber', 'date',
+          'startTime', 'endTime', 'location', 'deliveryMethod',
+          'coacheeSignatureStatus', 'sessionFocusSource', 'sessionPlan',
+          'growAnalysis', 'dialogue', 'tkc3', 'tkc4', 'tkc5',
+          'nextSessionFocus', 'recordStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        isValidId(data.projectId) &&
+        data.projectId == projectId &&
+        data.mode in ['SIMULASI', 'REKOD_SEBENAR'] &&
+        data.sessionNumber is int &&
+        data.sessionNumber >= 1 &&
+        data.sessionNumber <= 12 &&
+        isValidStr(data.date, 1, 30) &&
+        isValidStr(data.startTime, 1, 30) &&
+        isValidStr(data.endTime, 1, 30) &&
+        isValidStr(data.location, 1, 150) &&
+        isValidStr(data.deliveryMethod, 1, 60) &&
+        isValidStr(data.coacheeSignatureStatus, 0, 80) &&
+        isValidStr(data.sessionFocusSource, 0, 1000) &&
+        data.sessionPlan is map &&
+        data.growAnalysis is map &&
+        data.dialogue is list &&
+        data.dialogue.size() <= 40 &&
+        (data.dialogue.size() == 0 || data.dialogue[0] is map) &&
+        data.tkc3 is map &&
+        data.tkc4 is map &&
+        ('actions' in data.tkc4) &&
+        data.tkc4.actions is list &&
+        data.tkc4.actions.size() <= 10 &&
+        data.tkc5 is map &&
+        isValidStr(data.nextSessionFocus, 0, 1000) &&
+        data.recordStatus in ['Draf', 'Disemak', 'Dimuktamadkan'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTKC2(data, projectId) {
+      return data.keys().hasAll([
+          'ownerUserId', 'projectId', 'mode', 'coachName', 'coacheeName',
+          'firstSessionDate', 'agreedSessionCount', 'coachResponsibilities',
+          'coacheeResponsibilities', 'coachingStyle', 'coachingModel',
+          'confidentialityAgreement', 'mutualCommitment', 'reschedulingNotice',
+          'coachSignatureName', 'coachSignatureDate', 'coacheeSignatureName',
+          'coacheeSignatureDate', 'approvalStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUserId', 'projectId', 'mode', 'coachName', 'coacheeName',
+          'firstSessionDate', 'agreedSessionCount', 'coachResponsibilities',
+          'coacheeResponsibilities', 'coachingStyle', 'coachingModel',
+          'confidentialityAgreement', 'mutualCommitment', 'reschedulingNotice',
+          'coachSignatureName', 'coachSignatureDate', 'coacheeSignatureName',
+          'coacheeSignatureDate', 'approvalStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        data.projectId == projectId &&
+        data.mode in ['SIMULASI', 'REKOD_SEBENAR'] &&
+        isValidStr(data.coachName, 1, 150) &&
+        isValidStr(data.coacheeName, 1, 150) &&
+        isValidStr(data.firstSessionDate, 1, 30) &&
+        data.agreedSessionCount is int &&
+        data.agreedSessionCount >= 1 &&
+        data.agreedSessionCount <= 12 &&
+        data.coachResponsibilities is list &&
+        data.coachResponsibilities.size() <= 10 &&
+        (data.coachResponsibilities.size() == 0 || data.coachResponsibilities[0] is string) &&
+        data.coacheeResponsibilities is list &&
+        data.coacheeResponsibilities.size() <= 10 &&
+        (data.coacheeResponsibilities.size() == 0 || data.coacheeResponsibilities[0] is string) &&
+        data.coachingStyle is list &&
+        data.coachingStyle.size() <= 10 &&
+        (data.coachingStyle.size() == 0 || data.coachingStyle[0] is string) &&
+        isValidStr(data.coachingModel, 1, 60) &&
+        isValidStr(data.confidentialityAgreement, 1, 1500) &&
+        isValidStr(data.mutualCommitment, 1, 1500) &&
+        isValidStr(data.reschedulingNotice, 1, 500) &&
+        isValidStr(data.coachSignatureName, 0, 150) &&
+        isValidStr(data.coachSignatureDate, 0, 30) &&
+        isValidStr(data.coacheeSignatureName, 0, 150) &&
+        isValidStr(data.coacheeSignatureDate, 0, 30) &&
+        data.approvalStatus in ['Draf', 'Disemak', 'Dimuktamadkan'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTKC6(data, projectId) {
+      return data.keys().hasAll([
+          'ownerUserId', 'projectId', 'mode', 'coacheeName', 'completedCycleConfirmed',
+          'q1MindOpening', 'q2ManagementInsights', 'q3InvolvementLevel',
+          'q4FutureExpectations', 'q5DailyWorkImpact', 'submittedBy',
+          'recordStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUserId', 'projectId', 'mode', 'coacheeName', 'completedCycleConfirmed',
+          'q1MindOpening', 'q2ManagementInsights', 'q3InvolvementLevel',
+          'q4FutureExpectations', 'q5DailyWorkImpact', 'submittedBy',
+          'recordStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        data.projectId == projectId &&
+        data.mode in ['SIMULASI', 'REKOD_SEBENAR'] &&
+        isValidStr(data.coacheeName, 1, 150) &&
+        data.completedCycleConfirmed is bool &&
+        data.q1MindOpening in ['Ya', 'Tidak', 'Kurang Pasti'] &&
+        isValidStr(data.q2ManagementInsights, 0, 3000) &&
+        data.q3InvolvementLevel in ['Tinggi', 'Sederhana', 'Rendah'] &&
+        isValidStr(data.q4FutureExpectations, 0, 3000) &&
+        data.q5DailyWorkImpact in ['Ada', 'Tidak', 'Kurang Pasti'] &&
+        isValidStr(data.submittedBy, 0, 150) &&
+        data.recordStatus in ['Draf', 'Disemak', 'Dimuktamadkan'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, projectId) {
+      return data.keys().hasAll(['ownerUserId', 'projectId', 'userId', 'action', 'entityType', 'entityId', 'changeSummary', 'timestamp']) &&
+        data.keys().hasOnly(['ownerUserId', 'projectId', 'userId', 'action', 'entityType', 'entityId', 'changeSummary', 'timestamp']) &&
+        isValidId(data.ownerUserId) &&
+        data.ownerUserId == request.auth.uid &&
+        data.projectId == projectId &&
+        data.userId == request.auth.uid &&
+        isValidStr(data.action, 1, 100) &&
+        isValidStr(data.entityType, 1, 80) &&
+        isValidStr(data.entityId, 1, 128) &&
+        isValidStr(data.changeSummary, 1, 1000) &&
+        data.timestamp is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().role == existing().role &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'organization', 'preferredModel', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /coaches/{coachId} {
+      allow get: if isSignedIn() && isValidId(coachId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(coachId) &&
+        isValidCoach(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(coachId) &&
+        isValidCoach(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerUserId == request.auth.uid &&
+            incoming().ownerUserId == existing().ownerUserId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'position', 'organization', 'phone', 'email', 'certification', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(coachId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+    }
+
+    match /coachees/{coacheeId} {
+      allow get: if isSignedIn() && isValidId(coacheeId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(coacheeId) &&
+        isValidCoachee(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(coacheeId) &&
+        isValidCoachee(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerUserId == request.auth.uid &&
+            incoming().ownerUserId == existing().ownerUserId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'position', 'organization', 'district', 'state', 'phone', 'email', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(coacheeId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+    }
+
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/coaches/$(incoming().coachId)) &&
+        get(/databases/$(database)/documents/coaches/$(incoming().coachId)).data.ownerUserId == request.auth.uid &&
+        exists(/databases/$(database)/documents/coachees/$(incoming().coacheeId)) &&
+        get(/databases/$(database)/documents/coachees/$(incoming().coacheeId)).data.ownerUserId == request.auth.uid;
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerUserId == request.auth.uid &&
+            existing().status != 'Selesai' &&
+            incoming().ownerUserId == existing().ownerUserId &&
+            incoming().mode == existing().mode &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'coachingIssueCategory', 'coachingIssue', 'background',
+                'currentSituation', 'desiredOutcome', 'agreedSessionCount',
+                'plannedDates', 'deliveryMethod', 'coachingModel', 'status',
+                'postCycleFollowUp', 'executiveSummary', 'updatedAt'
+              ])
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(projectId) && (existing().ownerUserId == request.auth.uid || isAdmin());
+
+      match /sessions/{sessionId} {
+        allow get: if isSignedIn() && isValidId(projectId) && isValidId(sessionId) && (isProjectOwner(projectId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+        allow create: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(sessionId) &&
+          isValidSession(incoming(), projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isProjectOwner(projectId) &&
+          incoming().mode == parentProject(projectId).mode &&
+          incoming().sessionNumber <= parentProject(projectId).agreedSessionCount;
+        allow update: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(sessionId) &&
+          isValidSession(incoming(), projectId) &&
+          (
+            isAdmin() ||
+            (
+              isProjectOwner(projectId) &&
+              existing().recordStatus != 'Dimuktamadkan' &&
+              incoming().ownerUserId == existing().ownerUserId &&
+              incoming().projectId == existing().projectId &&
+              incoming().mode == existing().mode &&
+              incoming().sessionNumber == existing().sessionNumber &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'date', 'startTime', 'endTime', 'location', 'deliveryMethod',
+                'coacheeSignatureStatus', 'sessionFocusSource', 'sessionPlan',
+                'growAnalysis', 'dialogue', 'tkc3', 'tkc4', 'tkc5',
+                'nextSessionFocus', 'recordStatus', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(projectId) && isValidId(sessionId) && (isProjectOwner(projectId) || isAdmin());
+      }
+
+      match /tkc2/{contractId} {
+        allow get: if isSignedIn() && isValidId(projectId) && isValidId(contractId) && (isProjectOwner(projectId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+        allow create: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(contractId) &&
+          isValidTKC2(incoming(), projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isProjectOwner(projectId) &&
+          incoming().mode == parentProject(projectId).mode;
+        allow update: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(contractId) &&
+          isValidTKC2(incoming(), projectId) &&
+          (
+            isAdmin() ||
+            (
+              isProjectOwner(projectId) &&
+              existing().approvalStatus != 'Dimuktamadkan' &&
+              incoming().ownerUserId == existing().ownerUserId &&
+              incoming().projectId == existing().projectId &&
+              incoming().mode == existing().mode &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'coachName', 'coacheeName', 'firstSessionDate', 'agreedSessionCount',
+                'coachResponsibilities', 'coacheeResponsibilities', 'coachingStyle',
+                'coachingModel', 'confidentialityAgreement', 'mutualCommitment',
+                'reschedulingNotice', 'coachSignatureName', 'coachSignatureDate',
+                'coacheeSignatureName', 'coacheeSignatureDate', 'approvalStatus', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(projectId) && isValidId(contractId) && (isProjectOwner(projectId) || isAdmin());
+      }
+
+      match /tkc6/{feedbackId} {
+        allow get: if isSignedIn() && isValidId(projectId) && isValidId(feedbackId) && (isProjectOwner(projectId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+        allow create: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(feedbackId) &&
+          isValidTKC6(incoming(), projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isProjectOwner(projectId) &&
+          incoming().mode == parentProject(projectId).mode;
+        allow update: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(feedbackId) &&
+          isValidTKC6(incoming(), projectId) &&
+          (
+            isAdmin() ||
+            (
+              isProjectOwner(projectId) &&
+              existing().recordStatus != 'Dimuktamadkan' &&
+              incoming().ownerUserId == existing().ownerUserId &&
+              incoming().projectId == existing().projectId &&
+              incoming().mode == existing().mode &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'coacheeName', 'completedCycleConfirmed', 'q1MindOpening',
+                'q2ManagementInsights', 'q3InvolvementLevel', 'q4FutureExpectations',
+                'q5DailyWorkImpact', 'submittedBy', 'recordStatus', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(projectId) && isValidId(feedbackId) && (isProjectOwner(projectId) || isAdmin());
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isSignedIn() && isValidId(projectId) && isValidId(logId) && (isProjectOwner(projectId) || isAdmin());
+        allow list: if isSignedIn() && resource.data.ownerUserId == request.auth.uid;
+        allow create: if isVerifiedUser() &&
+          isValidId(projectId) &&
+          isValidId(logId) &&
+          isValidAuditLog(incoming(), projectId) &&
+          incoming().timestamp == request.time &&
+          (isProjectOwner(projectId) || isProjectOwnerAfterBatch(projectId));
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "TKC Coaching Management & Simulation System",
+  "description": "Sistem Pengurusan, Simulasi dan Dokumentasi Coaching Pendidikan (TKC 1–TKC 6) berasaskan Model GROW dan Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

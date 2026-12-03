@@ -1,0 +1,1003 @@
+# BUILD SPECIFICATION: TKC COACHING MANAGEMENT & SIMULATION SYSTEM
+## Google AI Studio Build Mode – Full-Stack Web Application
+
+You are an expert full-stack software architect, senior React/Node.js developer, Firebase engineer, AI integration specialist, database designer, and UI/UX designer.
+
+Build a complete, functional, secure, production-oriented web application named:
+
+**TKC COACHING MANAGEMENT & SIMULATION SYSTEM**
+
+Application subtitle:
+**Sistem Pengurusan, Simulasi dan Dokumentasi Coaching Pendidikan**
+
+Primary language: Bahasa Melayu (Malaysia).
+Secondary language: English (optional).
+Target users: Educational coaches, IAB lecturers, KPM officers, Pengetua, Guru Besar, school administrators, and education leadership professionals in Malaysia.
+
+This is a real full-stack application, not a static mockup, landing page, or UI-only prototype.
+
+==================================================
+1. SOURCE DOCUMENT AND BUSINESS RULES
+==================================================
+
+Use the uploaded document:
+
+"1. Rekod Coaching - ABCD.docx"
+
+as the primary reference for the six TKC forms.
+
+Preserve the original form names, terminology, purpose, fields, and coaching principles. Do not silently replace the source document's structure with generic coaching templates.
+
+The application must support these six forms:
+
+1. TKC 1 – LOG COACHING
+2. TKC 2 – KONTRAK COACHING
+3. TKC 3 – BORANG LAKARAN MINDA COACHING
+4. TKC 4 – PELAN TINDAKAN COACHEE (WAY FORWARD)
+5. TKC 5 – REFLEKSI COACH
+6. TKC 6 – BORANG MAKLUM BALAS COACHEE
+
+Important source-based rules:
+
+- TKC 1 records coaching sessions, dates, Coachee details, meeting location, signature, start/end time, and coaching delivery method.
+- TKC 2 records the agreement between Coach and Coachee, roles, responsibilities, coaching style, confidentiality, mutual commitment, and the agreed number of sessions.
+- Coaching is not counselling or mentoring.
+- The Coach facilitates thinking. The Coachee owns their choices, decisions, and solutions.
+- TKC 3 is completed by the Coach after every session and includes Fokus Coaching, Tujuan Sesi Coaching, Hasil daripada Sesi Coaching, and mental sketch/notes.
+- TKC 4 records the Coachee's Goal, Way Forward actions, Eviden, Status Pelaksanaan, and FUFT follow-up notes.
+- FUFT is completed by the Coach during follow-up sessions and concerns supervision of the Coachee's action-plan progress.
+- TKC 5 is the Coach's self-reflection and must be completed after every coaching session.
+- TKC 6 is completed by the Coachee after the complete coaching cycle according to the agreed contract.
+
+Do not invent additional official TKC requirements. Additional application features must be clearly identified as system support features, not official form content.
+
+==================================================
+2. REQUIRED GOOGLE AI STUDIO ARCHITECTURE
+==================================================
+
+Build using Google AI Studio Build mode's full-stack web environment.
+
+Preferred stack:
+
+FRONTEND
+- React
+- TypeScript
+- Vite if supported by the generated project
+- Tailwind CSS
+- Lucide React icons
+- React Router
+- React Hook Form
+- Zod validation
+- Reusable UI components
+- Responsive layout
+
+BACKEND
+- Node.js server runtime
+- TypeScript where supported
+- Server-side API routes
+- Firebase Admin SDK for privileged server operations where required
+- Gemini API integration through server-side code only
+
+DATABASE AND AUTHENTICATION
+- Firebase Authentication
+- Cloud Firestore
+- Firestore Security Rules
+- User-specific data access
+- Server-side authorization checks
+
+AI
+- Google Gemini API
+- Use the current supported Google GenAI SDK and model configuration.
+- Do not hardcode a model name throughout the application.
+- Keep model selection configurable in server-side settings.
+- Use structured JSON output for all AI-generated form data.
+- Validate AI responses using Zod before saving.
+- Handle malformed responses, timeouts, quota errors, and API failures.
+
+DOCUMENT GENERATION
+- Use the npm package `docx` for Microsoft Word generation.
+- Use `pdf-lib` or another reliable PDF-generation library for PDF output.
+- Generate files on the server where practical.
+- Preserve Malay characters and Unicode.
+- Use consistent A4 page layout, margins, typography, tables, headings, and page numbers.
+- Allow users to download both DOCX and PDF files.
+
+SECURITY
+- Keep GEMINI_API_KEY in Google AI Studio server-side Secrets.
+- Never place API keys in React code, browser storage, public environment variables, or generated client bundles.
+- Do not expose Firebase Admin credentials.
+- Apply authentication and authorization on every protected server endpoint.
+- Validate and sanitize user input.
+- Apply reasonable AI request limits and file-size limits.
+- Do not log sensitive coaching content unnecessarily.
+
+Use Google AI Studio's supported Firebase integration flow. If Firebase provisioning requires user confirmation, explain the required action and continue once configured.
+
+Do not assume Firebase has been connected until it is actually configured and tested.
+
+==================================================
+3. APPLICATION MODES
+==================================================
+
+Provide TWO separate modes.
+
+A. MOD SIMULASI
+
+Purpose:
+To generate fictional coaching scenarios, dialogue, action plans, reflections, and sample TKC documents for learning, training, demonstration, and Coach development.
+
+Rules:
+- All generated data must be clearly marked "SIMULASI".
+- AI may generate fictional Coach and Coachee profiles when requested.
+- AI may generate fictional dates, dialogue, goals, actions, and evidence examples.
+- Fictional evidence must never be represented as actual evidence.
+- Never create real signatures.
+- All simulated documents must carry a visible "DOKUMEN SIMULASI – BUKAN REKOD SEBENAR" label.
+
+B. MOD REKOD SEBENAR
+
+Purpose:
+To document actual coaching sessions and actual Coachee feedback.
+
+Rules:
+- The user must manually enter or confirm actual information.
+- AI may assist with drafting, organizing, summarizing, and improving language.
+- AI must not fabricate actual events, attendance, signatures, evidence, completion status, or Coachee feedback.
+- AI-generated content must remain a draft until explicitly reviewed and approved by the user.
+- Preserve an audit trail for important edits and status changes.
+- Mark records as Draft, Reviewed, or Finalized.
+
+Never mix simulated data and actual coaching records. Store the mode as a mandatory field on every project and enforce separation in database queries and exports.
+
+==================================================
+4. USER EXPERIENCE AND NAVIGATION
+==================================================
+
+Create a professional Malaysian education-sector interface.
+
+Visual direction:
+- Modern corporate dashboard.
+- Navy blue, white, and turquoise palette.
+- Clean cards and data tables.
+- Professional typography.
+- Responsive desktop, tablet, and mobile layouts.
+- Clear status indicators.
+- Accessible contrast and keyboard navigation.
+- Consistent Malay labels.
+
+Main sidebar:
+
+1. Dashboard
+2. Projek Coaching
+3. Profil Coach
+4. Profil Coachee
+5. Simulasi AI
+6. Borang TKC
+7. Coaching Journey
+8. Laporan dan Eksport
+9. Pengurusan Data
+10. Tetapan
+
+Dashboard must display:
+- Total coaching projects
+- Active projects
+- Completed projects
+- Total sessions
+- Coachee count
+- Pending actions
+- Completed actions
+- Upcoming sessions
+- Recently updated projects
+
+Use actual database values. Do not use hardcoded sample statistics in production mode.
+
+==================================================
+5. COACHING PROJECT WORKFLOW
+==================================================
+
+Each coaching project must have a unique project ID.
+
+Project creation fields:
+
+- Project title
+- Coaching mode: Simulasi / Rekod Sebenar
+- Coach
+- Coachee
+- Coachee position
+- Organization / School
+- District
+- State
+- Main coaching issue
+- Background of issue
+- Current situation
+- Desired situation
+- Number of sessions
+- Planned session dates
+- Coaching delivery method
+- Coaching model
+- Project status
+
+Suggested coaching issue categories:
+
+1. Kepimpinan Strategik PGB
+2. Pengurusan dan Pentadbiran Sekolah
+3. Pengurusan Sumber Manusia
+4. Kepimpinan Instruksional
+5. Pengurusan Kurikulum
+6. Kemenjadian Murid
+7. Data-Driven Decision Making (DDDM)
+8. Hal Ehwal Murid (HEM)
+9. Kokurikulum
+10. Kewangan, Aset dan Fasiliti
+11. Kepimpinan Digital dan AI
+12. Pembangunan Profesional Pemimpin Pendidikan
+13. Pengurusan Latihan dan Pembangunan Organisasi
+14. Isu Lain
+
+Allow custom issue entry.
+
+Project workflow:
+
+STEP 1: Coach and Coachee profiles
+STEP 2: Create coaching project
+STEP 3: Select coaching issue
+STEP 4: Generate and approve TKC 2
+STEP 5: Conduct or simulate session 1
+STEP 6: Generate TKC 3, TKC 4, and TKC 5
+STEP 7: Review previous unfinished action
+STEP 8: Prepare the next session
+STEP 9: Repeat until final session
+STEP 10: Complete TKC 6
+STEP 11: Generate final coaching report
+
+Show workflow progress and completion status.
+
+==================================================
+6. GEMINI AI COACHING ENGINE
+==================================================
+
+Build a server-side Gemini service.
+
+Suggested server service functions:
+
+- generateCoachingIssue()
+- generateCoachingContract()
+- generateSessionPlan()
+- generateGrowQuestions()
+- generateCoachingDialogue()
+- generateMindSketch()
+- generateWayForward()
+- generateCoachReflection()
+- generateCoacheeFeedbackDraft()
+- generateNextSessionFocus()
+- validateCoachingContinuity()
+- generateFinalReport()
+
+Use the GROW model:
+
+G – Goal
+R – Reality
+O – Options
+W – Way Forward
+
+AI coaching principles:
+
+1. Coach facilitates thinking rather than giving direct solutions.
+2. Coachee identifies their own options and decisions.
+3. Use open-ended, probing, reflective, and powerful questions.
+4. Dialogue should sound realistic and professional.
+5. Avoid turning coaching into mentoring, counselling, lecturing, or instruction.
+6. The Coachee must demonstrate ownership of the Way Forward.
+7. Each session must build on the previous session.
+8. Use Malaysian education-sector terminology.
+9. Do not claim fictional events are real.
+10. Do not invent evidence in actual-record mode.
+
+AI output must be editable before it is saved.
+
+==================================================
+7. CRITICAL: TKC SESSION CONTINUITY ENGINE
+==================================================
+
+This is the most important business logic.
+
+The system must read the previous session's TKC 4 before generating the next session.
+
+For every simulated session, enforce:
+
+- Minimum 2 actions.
+- Maximum 4 actions.
+- Exactly ONE action with status "Belum Selesai".
+- All other actions must have status "Selesai".
+- Every action must have relevant evidence.
+- Every action must have a follow-up note where appropriate.
+
+The exact text of the unfinished action in:
+
+"Tindakan-tindakan Coachee bagi Melaksanakan 'Way Forward'"
+
+must become the focus of the next session.
+
+Do not derive the next-session focus from:
+- Goal
+- Eviden
+- FUFT
+- A newly invented title
+
+Use the exact unfinished action text as the source.
+
+Do not paraphrase, shorten, or replace the unfinished action when carrying it forward.
+
+Example:
+
+SESSION 1 – TKC 4
+
+Action A: Selesai
+Action B: Belum Selesai
+Action C: Selesai
+
+The next session must focus on the exact original wording of Action B.
+
+SESSION 2 – TKC 4
+
+Generate 2–4 actions, with exactly one unfinished action.
+
+The unfinished action in session 2 becomes the exact focus of session 3.
+
+SESSION 3 – TKC 4
+
+The one unfinished action may become post-cycle follow-up work.
+
+Do not automatically create session 4 when the agreed contract has only three sessions.
+
+For actual-record mode:
+- Do not automatically set action status to Selesai or Belum Selesai.
+- The Coach or authorized user must confirm actual status.
+- AI may suggest a draft but cannot confirm real-world completion.
+
+Implement this rule in backend validation, not only frontend UI.
+
+If the rule fails, return a clear validation error and prevent finalization.
+
+==================================================
+8. TKC FORM DATA STRUCTURES
+==================================================
+
+Use separate typed data models for each form.
+
+TKC 1 – LOG COACHING
+
+Fields:
+- sessionNumber
+- date
+- coacheeName
+- phoneNumber
+- meetingLocation
+- coacheeSignatureStatus
+- startTime
+- endTime
+- deliveryMethod
+
+Delivery method options:
+- Bersemuka
+- Perbincangan
+- GM Online
+- eCoaching
+
+One record per session. Generate the log table from saved session records.
+
+TKC 2 – KONTRAK COACHING
+
+Fields:
+- coachName
+- coacheeName
+- firstSessionDate
+- agreedSessionCount
+- coachResponsibilities
+- coacheeResponsibilities
+- coachingStyle
+- coachingModel
+- confidentialityAgreement
+- mutualCommitment
+- reschedulingNotice
+- coachSignatureName
+- coachSignatureDate
+- coacheeSignatureName
+- coacheeSignatureDate
+
+Preserve the source principles:
+- Coaching is not counselling or mentoring.
+- Coach facilitates the process.
+- Coachee owns choices and solutions.
+- Coach maintains confidentiality.
+- Coach and Coachee notify each other at least 48 hours before rescheduling, according to the reference contract.
+
+TKC 3 – BORANG LAKARAN MINDA COACHING
+
+One record for every session.
+
+Fields:
+- coacheeName
+- date
+- sessionNumber
+- fokusCoaching
+- tujuanSesiCoaching
+- hasilDaripadaSesiCoaching
+- mentalSketchNotes
+- coachSignature
+
+The three mandatory sections:
+
+A. Fokus Coaching
+
+B. Tujuan Sesi Coaching
+(What the Coach wants to achieve in empowering the Coachee.)
+
+C. Hasil daripada Sesi Coaching
+(What the Coachee can achieve at the end of the session.)
+
+Allow structured bullet points and rich text editing.
+
+TKC 4 – PELAN TINDAKAN COACHEE (WAY FORWARD)
+
+Fields:
+- coacheeName
+- date
+- goal
+- actions[]
+- evidence
+- implementationStatus
+- FUFT
+- followUpNotes
+
+Each action object:
+- actionId
+- actionText
+- evidenceText
+- status: "Selesai" | "Belum Selesai"
+- followUpNote
+
+Enforce the exact-one-unfinished rule for simulations.
+
+For actual records, allow the actual status to be entered and confirmed without forcing the simulation rule.
+
+TKC 5 – REFLEKSI COACH
+
+One record per session.
+
+Fields:
+- date
+- sessionNumber
+- pengendalianSesiCoaching
+- keberhasilanCoaching
+- catatanRefleksi
+- perlukanPenambahbaikan
+
+Reflection domains:
+
+A. PENGENDALIAN SESI COACHING
+- Persetujuan bersama
+- Komunikasi berkesan
+- Pendengar yang aktif
+- Penyoalan bermakna
+
+B. KEBERHASILAN COACHING
+- Penetapan matlamat bersama Coachee
+- Perancangan tindakan bersama Coachee
+- Penyeliaan perkembangan pelan tindakan bersama Coachee
+
+Reflection must be written from the Coach's perspective.
+
+TKC 6 – BORANG MAKLUM BALAS COACHEE
+
+One form per completed coaching cycle.
+
+Fields and questions:
+
+1. Sesi coaching yang saya lalui berupaya membuka minda saya untuk merancang tindakan yang akan saya ambil?
+   Options: Ya / Tidak / Kurang Pasti
+
+2. Sesi coaching yang saya lalui dapat memberi pencerahan kepada beberapa perkara berkaitan pengurusan dan kepimpinan. Sebagai contoh:
+   Free-text response.
+
+3. Apakah tahap penglibatan anda dalam sesi coaching?
+   Options: Tinggi / Sederhana / Rendah
+
+4. Apakah harapan anda bagi sesi coaching akan datang?
+   Free-text response.
+
+5. Adakah sesi coaching memberi kesan kepada pemikiran / sikap / prestasi kerja harian anda?
+   Options: Ada / Tidak / Kurang Pasti
+
+TKC 6 must be completed by the Coachee after the full coaching cycle. Do not auto-generate actual feedback.
+
+==================================================
+9. DATABASE DESIGN – FIRESTORE
+==================================================
+
+Create a scalable Firestore structure.
+
+Suggested collections:
+
+users/{userId}
+- displayName
+- email
+- role
+- organization
+- createdAt
+
+coaches/{coachId}
+- ownerUserId
+- name
+- position
+- organization
+- phone
+- email
+
+coachees/{coacheeId}
+- ownerUserId
+- name
+- position
+- organization
+- district
+- state
+- phone
+- email
+
+projects/{projectId}
+- ownerUserId
+- mode
+- title
+- coachId
+- coacheeId
+- coachingIssue
+- background
+- desiredOutcome
+- agreedSessionCount
+- coachingModel
+- status
+- createdAt
+- updatedAt
+
+projects/{projectId}/sessions/{sessionId}
+- sessionNumber
+- date
+- startTime
+- endTime
+- location
+- deliveryMethod
+- sessionPlan
+- dialogue
+- growAnalysis
+- tkc3
+- tkc4
+- tkc5
+- status
+- createdAt
+- updatedAt
+
+projects/{projectId}/tkc2/contract
+- contract fields
+- approval status
+- timestamps
+
+projects/{projectId}/tkc6/feedback
+- feedback fields
+- submittedBy
+- submittedAt
+
+projects/{projectId}/auditLogs/{logId}
+- userId
+- action
+- entityType
+- entityId
+- timestamp
+- changeSummary
+
+Use Firestore server timestamps.
+
+Use transactions or batched writes when multiple related records must be saved together.
+
+Avoid storing duplicated information unnecessarily. Use stable IDs and references.
+
+Implement Firestore Security Rules:
+- Users can only access projects they own or are explicitly authorized to access.
+- Enforce ownership and role restrictions.
+- Do not rely on frontend filtering as a security boundary.
+- Validate sensitive operations on the server.
+
+==================================================
+10. API ROUTES AND SERVER SERVICES
+==================================================
+
+Create a clear server API structure.
+
+Suggested endpoints:
+
+POST /api/ai/generate-issue
+POST /api/ai/generate-contract
+POST /api/ai/generate-session
+POST /api/ai/generate-dialogue
+POST /api/ai/generate-tkc3
+POST /api/ai/generate-tkc4
+POST /api/ai/generate-tkc5
+POST /api/ai/generate-tkc6-summary
+POST /api/ai/validate-continuity
+
+POST /api/projects
+GET /api/projects
+GET /api/projects/:projectId
+PATCH /api/projects/:projectId
+DELETE /api/projects/:projectId
+
+POST /api/projects/:projectId/sessions
+PATCH /api/projects/:projectId/sessions/:sessionId
+
+POST /api/export/docx
+POST /api/export/pdf
+
+Every route must:
+- Authenticate the user.
+- Authorize project access.
+- Validate request data.
+- Handle errors consistently.
+- Return typed JSON responses.
+- Avoid exposing internal secrets or sensitive stack traces.
+
+Use the actual server routing conventions generated by Google AI Studio if they differ from these suggested paths.
+
+==================================================
+11. GEMINI STRUCTURED OUTPUT
+==================================================
+
+All AI form-generation calls must return valid JSON matching defined schemas.
+
+Example simulated session response:
+
+{
+  "mode": "SIMULASI",
+  "sessionNumber": 1,
+  "sessionTitle": "Fokus Coaching",
+  "grow": {
+    "goal": "",
+    "reality": [],
+    "options": [],
+    "wayForward": []
+  },
+  "dialogue": [
+    {
+      "speaker": "Coach",
+      "text": ""
+    },
+    {
+      "speaker": "Coachee",
+      "text": ""
+    }
+  ],
+  "tkc3": {
+    "fokusCoaching": "",
+    "tujuanSesiCoaching": [],
+    "hasilDaripadaSesiCoaching": [],
+    "mentalSketchNotes": ""
+  },
+  "tkc4": {
+    "goal": "",
+    "actions": [
+      {
+        "actionText": "",
+        "evidenceText": "",
+        "status": "Selesai",
+        "followUpNote": ""
+      },
+      {
+        "actionText": "",
+        "evidenceText": "",
+        "status": "Belum Selesai",
+        "followUpNote": ""
+      }
+    ]
+  },
+  "tkc5": {
+    "pengendalianSesiCoaching": [],
+    "keberhasilanCoaching": [],
+    "catatanRefleksi": "",
+    "perlukanPenambahbaikan": ""
+  },
+  "nextSessionFocus": ""
+}
+
+This is an illustrative structure. Implement strict TypeScript interfaces and Zod schemas for the actual application.
+
+Do not trust AI-generated JSON without validation.
+
+For simulated TKC 4:
+- Validate actions.length between 2 and 4.
+- Validate exactly one action has status "Belum Selesai".
+- Validate all other actions have status "Selesai".
+- Validate evidenceText is not empty.
+- Derive nextSessionFocus from the exact unfinished actionText in the saved TKC 4.
+- Do not accept an AI-generated nextSessionFocus if it differs from the source actionText.
+
+For actual mode, do not enforce simulated completion statuses.
+
+==================================================
+12. DOCUMENT EXPORT ENGINE
+==================================================
+
+Build a document export module for Word and PDF.
+
+Export options:
+
+1. TKC 1 only
+2. TKC 2 only
+3. TKC 3 by session
+4. TKC 4 by session
+5. TKC 5 by session
+6. TKC 6 only
+7. Complete TKC 1–TKC 6 package
+8. Coaching simulation report
+9. Coaching executive summary
+
+Word:
+- Generate editable .docx files using the `docx` npm package.
+- Use A4 page size.
+- Use professional headings and tables.
+- Include page numbers and document titles.
+- Include Coach/Coachee signature spaces.
+- Include session numbers and dates.
+- Preserve Malay characters.
+- Use proper table widths and avoid clipping.
+
+PDF:
+- Generate downloadable PDF files.
+- Use A4 page size.
+- Use consistent margins and typography.
+- Support Malay Unicode text.
+- Include headers, footers, page numbers, and tables.
+- Ensure long text wraps correctly.
+- Avoid splitting important table rows where possible.
+
+Use deterministic document templates rather than asking Gemini to design the final document.
+
+Use the same saved data for DOCX and PDF so both exports contain identical information.
+
+Filename convention:
+
+TKC_[ProjectTitle]_[Mode]_[Date].docx
+TKC_[ProjectTitle]_[Mode]_[Date].pdf
+
+Sanitize filenames and handle duplicate filenames safely.
+
+==================================================
+13. UI PAGES AND COMPONENTS
+==================================================
+
+Build these pages:
+
+1. LoginPage
+2. DashboardPage
+3. CoachManagementPage
+4. CoacheeManagementPage
+5. ProjectListPage
+6. CreateProjectPage
+7. ProjectDetailPage
+8. CoachingSessionPage
+9. AI SimulationPage
+10. TKCFormsPage
+11. CoachingJourneyPage
+12. ReportsPage
+13. ExportPage
+14. SettingsPage
+
+Reusable components:
+
+- AppSidebar
+- TopNavigation
+- DashboardStatCard
+- ProjectCard
+- SessionTimeline
+- GrowPanel
+- CoachingDialoguePanel
+- TKC1Table
+- TKC2ContractForm
+- TKC3Form
+- TKC4ActionPlanTable
+- TKC5ReflectionForm
+- TKC6FeedbackForm
+- StatusBadge
+- AIActionButton
+- DocumentPreview
+- ExportDialog
+- ConfirmationDialog
+- ValidationSummary
+
+All forms must support:
+- Create
+- Read
+- Update
+- Save
+- Cancel
+- Validation
+- Preview
+- Print
+- Export
+
+==================================================
+14. VALIDATION AND QUALITY ASSURANCE
+==================================================
+
+Implement automated validation for:
+
+- Required Coach and Coachee fields.
+- Project mode.
+- Agreed session count.
+- Session numbering.
+- Session dates.
+- TKC 3 completeness for every session.
+- TKC 4 action count.
+- Exactly one unfinished action in simulation mode.
+- Evidence for every simulated action.
+- Exact unfinished-action continuity.
+- TKC 5 reflection for every session.
+- TKC 6 completion only after the full cycle.
+- No cross-project data leakage.
+- No mixing of simulation and actual records.
+- No unauthorized data access.
+- DOCX and PDF export success.
+
+Create automated tests for:
+- TKC 4 simulation validation.
+- Next-session focus derivation.
+- Session count and final-session logic.
+- Firestore access control.
+- Export generation.
+- Authentication and authorization.
+- Data separation by mode.
+
+Use a three-session simulated test project to verify the full workflow.
+
+Test scenario:
+
+Session 1:
+- 3 TKC 4 actions.
+- Exactly 1 Belum Selesai.
+- The unfinished action becomes session 2 focus.
+
+Session 2:
+- 3 TKC 4 actions.
+- Exactly 1 Belum Selesai.
+- The unfinished action becomes session 3 focus.
+
+Session 3:
+- 3 TKC 4 actions.
+- Exactly 1 Belum Selesai.
+- The unfinished action becomes post-cycle follow-up.
+- Do not create session 4.
+
+==================================================
+15. ERROR HANDLING AND USER FEEDBACK
+==================================================
+
+Provide clear user-facing messages for:
+
+- AI generation failure
+- Invalid AI JSON
+- Missing required fields
+- Firestore save failure
+- Authentication failure
+- Unauthorized access
+- Export failure
+- Invalid session continuity
+- Missing evidence
+- Incorrect TKC 4 status count
+
+Do not silently discard user data.
+
+Use loading indicators and disable duplicate submissions while an operation is in progress.
+
+Provide confirmation before destructive actions.
+
+==================================================
+16. IMPLEMENTATION STRATEGY
+==================================================
+
+Build in phases, but keep the architecture consistent.
+
+PHASE 1 – FOUNDATION
+- Set up React and TypeScript.
+- Set up routing and UI.
+- Set up Firebase Authentication.
+- Set up Firestore.
+- Create dashboard and project management.
+- Create Coach and Coachee profiles.
+
+PHASE 2 – TKC FORMS
+- Implement TKC 1–TKC 6.
+- Add form validation.
+- Save and retrieve records from Firestore.
+- Add project-level data separation.
+
+PHASE 3 – GEMINI AI
+- Implement secure server-side Gemini integration.
+- Implement GROW-based session simulation.
+- Implement structured outputs.
+- Implement AI editing and approval workflow.
+
+PHASE 4 – CONTINUITY ENGINE
+- Implement TKC 4 exact-one-unfinished validation in simulation mode.
+- Implement next-session focus derivation.
+- Implement final-session handling.
+- Add continuity tests.
+
+PHASE 5 – EXPORT
+- Implement DOCX generation.
+- Implement PDF generation.
+- Implement full coaching package export.
+- Test Malay Unicode and page layouts.
+
+PHASE 6 – FINAL QUALITY
+- Test all workflows.
+- Fix build and runtime errors.
+- Check responsive design.
+- Check access control.
+- Check data persistence.
+- Check exports.
+- Remove placeholder buttons and nonfunctional UI.
+
+==================================================
+17. DEFINITION OF DONE
+==================================================
+
+The project is not complete until all of the following work:
+
+1. User can register or sign in.
+2. User can create Coach and Coachee profiles.
+3. User can create a coaching project.
+4. User can select Simulasi or Rekod Sebenar.
+5. User can create TKC 1 and TKC 2.
+6. User can generate or enter session records.
+7. User can generate TKC 3, TKC 4, and TKC 5 for each session.
+8. Simulation mode enforces exactly one unfinished TKC 4 action.
+9. Next-session focus uses the exact unfinished action wording.
+10. Final session creates post-cycle follow-up without creating an extra session.
+11. Actual mode does not fabricate real records.
+12. Coachee can complete TKC 6 after the cycle.
+13. User can preview all six forms.
+14. User can export editable Word documents.
+15. User can export PDF documents.
+16. Data persists after logout and login.
+17. Users cannot access another user's private projects.
+18. The app works on desktop and mobile.
+19. All critical validation tests pass.
+20. No major buttons or navigation elements are placeholders.
+
+==================================================
+18. FINAL INSTRUCTIONS TO THE AI BUILD AGENT
+==================================================
+
+Start building the complete application now.
+
+Do not stop after generating a design or dashboard mockup.
+
+Create the actual files, components, server routes, database integration, validation logic, AI services, and export modules.
+
+First inspect the uploaded TKC reference document and map the original fields into the application.
+
+Then implement the foundation and continue through all phases.
+
+If a required Firebase connection or deployment permission needs user action, explain exactly what the user must approve.
+
+If a technical feature cannot be completed in one generation, implement the working foundation first, preserve the architecture, and clearly list the remaining tasks. Do not claim a feature is complete unless it has been implemented and tested.
+
+Before finishing:
+- Run the application.
+- Inspect the live preview.
+- Test all main navigation.
+- Test one complete three-session simulation.
+- Test one actual-record workflow.
+- Test TKC 4 continuity.
+- Generate and inspect one DOCX file.
+- Generate and inspect one PDF file.
+- Fix all critical errors.
+
+Deliver a functional, secure, professional TKC Coaching Management & Simulation System.

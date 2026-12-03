@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna berdaftar dalam sistem TKC Coaching.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "role": { "type": "string", "enum": ["user", "coach", "admin"] },
+        "organization": { "type": "string", "maxLength": 200 },
+        "preferredModel": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email", "role", "organization", "createdAt", "updatedAt"]
+    },
+    "CoachProfile": {
+      "title": "CoachProfile",
+      "description": "Profil Coach Pendidikan bertauliah (IAB/KPM).",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "position": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "certification": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "name", "position", "organization", "phone", "email", "certification", "createdAt", "updatedAt"]
+    },
+    "CoacheeProfile": {
+      "title": "CoacheeProfile",
+      "description": "Profil Coachee (PGB / Pemimpin Pendidikan).",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "position": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "district": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "name", "position", "organization", "district", "state", "phone", "email", "createdAt", "updatedAt"]
+    },
+    "CoachingProject": {
+      "title": "CoachingProject",
+      "description": "Projek Coaching dengan pemisahan wajib mod SIMULASI vs REKOD_SEBENAR.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["SIMULASI", "REKOD_SEBENAR"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "coachId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "coacheeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "coachName": { "type": "string", "maxLength": 150 },
+        "coacheeName": { "type": "string", "maxLength": 150 },
+        "coacheePosition": { "type": "string", "maxLength": 150 },
+        "organization": { "type": "string", "maxLength": 200 },
+        "district": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "maxLength": 80 },
+        "coacheePhone": { "type": "string", "maxLength": 40 },
+        "coachingIssueCategory": { "type": "string", "maxLength": 120 },
+        "coachingIssue": { "type": "string", "maxLength": 1000 },
+        "background": { "type": "string", "maxLength": 3000 },
+        "currentSituation": { "type": "string", "maxLength": 3000 },
+        "desiredOutcome": { "type": "string", "maxLength": 3000 },
+        "agreedSessionCount": { "type": "integer" },
+        "plannedDates": { "type": "array" },
+        "deliveryMethod": { "type": "string", "maxLength": 60 },
+        "coachingModel": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Draf", "Aktif", "Selesai"] },
+        "postCycleFollowUp": { "type": "string", "maxLength": 1500 },
+        "executiveSummary": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUserId", "mode", "title", "coachId", "coacheeId",
+        "coachName", "coacheeName", "coacheePosition", "organization",
+        "district", "state", "coacheePhone", "coachingIssueCategory",
+        "coachingIssue", "background", "currentSituation", "desiredOutcome",
+        "agreedSessionCount", "plannedDates", "deliveryMethod", "coachingModel",
+        "status", "postCycleFollowUp", "executiveSummary", "createdAt", "updatedAt"
+      ]
+    },
+    "CoachingSession": {
+      "title": "CoachingSession",
+      "description": "Rekod sesi coaching merangkumi TKC 1, pelan GROW, dialog, TKC 3, TKC 4 dan TKC 5.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["SIMULASI", "REKOD_SEBENAR"] },
+        "sessionNumber": { "type": "integer" },
+        "date": { "type": "string", "maxLength": 30 },
+        "startTime": { "type": "string", "maxLength": 30 },
+        "endTime": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 150 },
+        "deliveryMethod": { "type": "string", "maxLength": 60 },
+        "coacheeSignatureStatus": { "type": "string", "maxLength": 80 },
+        "sessionFocusSource": { "type": "string", "maxLength": 1000 },
+        "sessionPlan": { "type": "object" },
+        "growAnalysis": { "type": "object" },
+        "dialogue": { "type": "array" },
+        "tkc3": { "type": "object" },
+        "tkc4": { "type": "object" },
+        "tkc5": { "type": "object" },
+        "nextSessionFocus": { "type": "string", "maxLength": 1000 },
+        "recordStatus": { "type": "string", "enum": ["Draf", "Disemak", "Dimuktamadkan"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUserId", "projectId", "mode", "sessionNumber", "date",
+        "startTime", "endTime", "location", "deliveryMethod",
+        "coacheeSignatureStatus", "sessionFocusSource", "sessionPlan",
+        "growAnalysis", "dialogue", "tkc3", "tkc4", "tkc5",
+        "nextSessionFocus", "recordStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "TKC2Contract": {
+      "title": "TKC2Contract",
+      "description": "TKC 2 – Kontrak Coaching antara Coach dan Coachee.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["SIMULASI", "REKOD_SEBENAR"] },
+        "coachName": { "type": "string", "maxLength": 150 },
+        "coacheeName": { "type": "string", "maxLength": 150 },
+        "firstSessionDate": { "type": "string", "maxLength": 30 },
+        "agreedSessionCount": { "type": "integer" },
+        "coachResponsibilities": { "type": "array" },
+        "coacheeResponsibilities": { "type": "array" },
+        "coachingStyle": { "type": "array" },
+        "coachingModel": { "type": "string", "maxLength": 60 },
+        "confidentialityAgreement": { "type": "string", "maxLength": 1500 },
+        "mutualCommitment": { "type": "string", "maxLength": 1500 },
+        "reschedulingNotice": { "type": "string", "maxLength": 500 },
+        "coachSignatureName": { "type": "string", "maxLength": 150 },
+        "coachSignatureDate": { "type": "string", "maxLength": 30 },
+        "coacheeSignatureName": { "type": "string", "maxLength": 150 },
+        "coacheeSignatureDate": { "type": "string", "maxLength": 30 },
+        "approvalStatus": { "type": "string", "enum": ["Draf", "Disemak", "Dimuktamadkan"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUserId", "projectId", "mode", "coachName", "coacheeName",
+        "firstSessionDate", "agreedSessionCount", "coachResponsibilities",
+        "coacheeResponsibilities", "coachingStyle", "coachingModel",
+        "confidentialityAgreement", "mutualCommitment", "reschedulingNotice",
+        "coachSignatureName", "coachSignatureDate", "coacheeSignatureName",
+        "coacheeSignatureDate", "approvalStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "TKC6Feedback": {
+      "title": "TKC6Feedback",
+      "description": "TKC 6 – Borang Maklum Balas Coachee selepas tamat kitaran coaching.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["SIMULASI", "REKOD_SEBENAR"] },
+        "coacheeName": { "type": "string", "maxLength": 150 },
+        "completedCycleConfirmed": { "type": "boolean" },
+        "q1MindOpening": { "type": "string", "enum": ["Ya", "Tidak", "Kurang Pasti"] },
+        "q2ManagementInsights": { "type": "string", "maxLength": 3000 },
+        "q3InvolvementLevel": { "type": "string", "enum": ["Tinggi", "Sederhana", "Rendah"] },
+        "q4FutureExpectations": { "type": "string", "maxLength": 3000 },
+        "q5DailyWorkImpact": { "type": "string", "enum": ["Ada", "Tidak", "Kurang Pasti"] },
+        "submittedBy": { "type": "string", "maxLength": 150 },
+        "recordStatus": { "type": "string", "enum": ["Draf", "Disemak", "Dimuktamadkan"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUserId", "projectId", "mode", "coacheeName", "completedCycleConfirmed",
+        "q1MindOpening", "q2ManagementInsights", "q3InvolvementLevel",
+        "q4FutureExpectations", "q5DailyWorkImpact", "submittedBy",
+        "recordStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Jejak audit perubahan rekod dan status bagi projek coaching.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "changeSummary": { "type": "string", "maxLength": 1000 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "projectId", "userId", "action", "entityType", "entityId", "changeSummary", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil akaun pengguna (diakses oleh pemilik sahaja)."
+    },
+    "/coaches/{coachId}": {
+      "schema": { "$ref": "#/entities/CoachProfile" },
+      "description": "Direktori profil Coach milik pengguna."
+    },
+    "/coachees/{coacheeId}": {
+      "schema": { "$ref": "#/entities/CoacheeProfile" },
+      "description": "Direktori profil Coachee milik pengguna."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CoachingProject" },
+      "description": "Projek Coaching dengan mod wajib SIMULASI atau REKOD_SEBENAR."
+    },
+    "/projects/{projectId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CoachingSession" },
+      "description": "Sesi coaching (TKC 1, GROW, Dialog, TKC 3, TKC 4, TKC 5)."
+    },
+    "/projects/{projectId}/tkc2/{contractId}": {
+      "schema": { "$ref": "#/entities/TKC2Contract" },
+      "description": "Kontrak Coaching TKC 2."
+    },
+    "/projects/{projectId}/tkc6/{feedbackId}": {
+      "schema": { "$ref": "#/entities/TKC6Feedback" },
+      "description": "Borang Maklum Balas Coachee TKC 6."
+    },
+    "/projects/{projectId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Rekod jejak audit projek."
+    }
+  }
+}

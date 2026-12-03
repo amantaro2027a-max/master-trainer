@@ -1,0 +1,89 @@
+name: Deploy to Google Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Unicode fonts for PDF export tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Run Vitest suite
+        run: npm test
+
+      - name: Build frontend bundle
+        run: npm run build
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: ci
+    runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'gen-lang-client-0788675896' }}
+      CLOUD_RUN_REGION: ${{ vars.CLOUD_RUN_REGION || 'asia-southeast1' }}
+      CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'tkc-coaching-system' }}
+    steps:
+      - name: Verify required GitHub secrets
+        env:
+          HAS_GCP_KEY: ${{ secrets.GCP_SA_KEY != '' }}
+          HAS_GEMINI_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          if [ "$HAS_GCP_KEY" != "true" ]; then
+            echo "::error::Missing repository secret GCP_SA_KEY. Add your Google Cloud Service Account JSON key in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if [ "$HAS_GEMINI_KEY" != "true" ]; then
+            echo "::error::Missing repository secret GEMINI_API_KEY. Add your Gemini API key in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Deploy service to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloud-run@v2
+        with:
+          service: ${{ env.CLOUD_RUN_SERVICE }}
+          region: ${{ env.CLOUD_RUN_REGION }}
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          source: .
+          flags: --allow-unauthenticated
+          env_vars: |
+            NODE_ENV=production
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+
+      - name: Output deployed URL
+        run: |
+          echo "### Cloud Run Deployment Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Service URL:** ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Next step:** Add the domain above to Firebase Authentication -> Authorized domains." >> "$GITHUB_STEP_SUMMARY"
